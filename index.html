@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>QuotationPRO — Professional Quotation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300 ;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+ --primary:#0b7285;
+ --accent:#ff7a59;
+ --muted:#6b7280;
+ --bg:#f4f7fb;
+ --card:#ffffff;
+ --radius:12px;
+ --mono:'JetBrains Mono', monospace;
+ --sans:'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:var(--sans);background:linear-gradient(180deg,#eef6f9 0%,var(--bg) 100%);color:#0b1724;-webkit-font-smoothing:antialiased}
+.container{max-width:1200px;margin:20px auto;padding:18px;display:grid;gap:18px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:var(--radius);background:linear-gradient(90deg,rgba(11,114,133,0.06),rgba(11,114,133,0.03));border:1px solid rgba(11,114,133,0.06)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#065a6a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.brand h1{margin:0;font-size:1.05rem}
+.brand p{margin:0;color:var(--muted);font-size:0.85rem}
+.header-controls{display:flex;align-items:center;gap:10px}
+.role-select{padding:6px 8px;border-radius:8px;border:1px solid rgba(11,114,133,0.06);background:#fff}
+.grid{display:grid;grid-template-columns:360px 1fr;gap:18px}
+@media (max-width:1024px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:14px;border:1px solid rgba(11,114,133,0.04);box-shadow:0 8px 24px rgba(11,20,30,0.03)}
+.card h3{margin:0 0 8px 0}
+.small{font-size:0.85rem;color:var(--muted)}
+.file-drop{padding:12px;border-radius:10px;border:2px dashed rgba(11,114,133,0.06);background:linear-gradient(180deg,rgba(11,114,133,0.02),transparent);text-align:center;cursor:pointer;transition:all 0.2s}
+.file-drop:hover, .file-drop.dragover{background:rgba(11,114,133,0.06);border-color:rgba(11,114,133,0.15)}
+.autocomplete{position:relative;margin-top:8px}
+.autolist{position:absolute;left:0;right:0;top:44px;background:#fff;border:1px solid rgba(11,114,133,0.06);border-radius:10px;max-height:260px;overflow:auto;z-index:40;box-shadow:0 10px 30px rgba(11,20,30,0.06)}
+.autolist .item{padding:10px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.autolist .item:hover{background:rgba(11,114,133,0.03)}
+.autolist .code{font-family:var(--mono);font-weight:700;color:var(--primary)}
+.table-wrap{overflow:auto;border-radius:10px;border:1px solid rgba(11,114,133,0.04);margin-top:12px}
+table.data{width:100%;border-collapse:collapse;font-size:0.95rem}
+table.data th, table.data td{padding:10px 12px;border-bottom:1px solid #f1f5f9}
+table.data th{background:linear-gradient(180deg,#fbfeff,#fff);font-weight:700;color:var(--muted);text-transform:uppercase;font-size:0.78rem}
+table.data td input{width:100%;padding:6px;border-radius:6px;border:1px solid rgba(11,114,133,0.06);outline:none}
+.input{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(11,114,133,0.06);outline:none}
+.input:focus{border-color:rgba(11,114,133,0.2);box-shadow:0 0 0 3px rgba(11,114,133,0.05)}
+.btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:700;transition:all 0.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(90deg,var(--primary),#065a6a);color:#fff}
+.btn.primary:hover{background:linear-gradient(90deg,#0c8498,#076878)}
+.btn.secondary{background:#fff;border:1px solid rgba(11,114,133,0.06)}
+.btn.secondary:hover{background:rgba(11,114,133,0.03)}
+.btn.warn{background:linear-gradient(90deg,var(--accent),#d85b43);color:#fff}
+.btn.warn:hover{background:linear-gradient(90deg,#ff8f70,#e86b52)}
+.btn.add-yellow{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#000;border:2px solid #d97706;box-shadow:0 4px 12px rgba(251,191,36,0.4);font-size:14px;padding:10px 16px}
+.btn.add-yellow:hover{background:linear-gradient(90deg,#f59e0b,#d97706);transform:translateY(-2px);box-shadow:0 6px 16px rgba(251,191,36,0.5)}
+.totals{position:sticky;top:18px;padding:12px;border-radius:12px;background:linear-gradient(180deg,#061b2a,#052a39);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+.totals .row{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.totals .big{font-size:1.25rem;font-weight:800;font-family:var(--mono)}
+.footer{font-size:0.85rem;color:var(--muted);text-align:center;margin-top:10px}
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.45);z-index:200;visibility:hidden;opacity:0;transition:all .18s}
+.modal.active{visibility:visible;opacity:1}
+.modal .panel{width:920px;max-width:96%;max-height:86vh;overflow:auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.2)}
+.logo-preview{max-height:56px;object-fit:contain;border-radius:8px;border:1px dashed rgba(11,114,133,0.06);padding:6px}
+.print-only{display:none}
+.center{text-align:center}
+.mono{font-family:var(--mono)}
+textarea.input{resize:vertical;min-height:80px}
+
+/* Admin Login Overlay */
+.login-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.6);z-index:300;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.login-box{background:#fff;padding:30px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,0.3);width:400px;max-width:90%;text-align:center}
+.login-box h2{margin:0 0 10px;color:var(--primary)}
+.login-box p{color:var(--muted);margin:0 0 20px;font-size:14px}
+.login-box input{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:10px;font-size:16px;margin-bottom:16px;outline:none;transition:border-color 0.2s}
+.login-box input:focus{border-color:var(--primary)}
+.login-box .btn{width:100%;padding:14px;font-size:16px}
+.login-error{color:#dc2626;font-size:13px;margin-top:12px;display:none}
+
+/* Yellow visual blank row */
+.visual-blank-row{background:#fffde7 !important;}
+.visual-blank-row td{background:#fffde7 !important;}
+.visual-blank-row input{background:#fff9c4;border-color:#f9a825;}
+.visual-blank-row input:focus{background:#fff59d;}
+
+@media print{
+ .no-print{display:none !important}
+ .print-only{display:block}
+ body{background:#fff}
+ .card{box-shadow:none;border:none;border-radius:0}
+ .container{max-width:100%;margin:0;padding:10mm}
+ .visual-blank-row td{background:#fffde7 !important;}
+ 
+ /* A4 PDF & Print Configuration */
+ @page {
+  size: A4;
+  margin: 15mm;
+ }
+ 
+ /* BOQ & Table PDF Optimization */
+ table {
+  width: 100%;
+  border-collapse: collapse;
+ }
+ 
+ thead {
+  display: table-header-group;
+ }
+ 
+ /* Page Break Control (Critical for BOQs) */
+ tr, td, th {
+  page-break-inside: avoid;
+ }
+ 
+ /* Totals, VAT & Summary Protection */
+ .total-section {
+  page-break-inside: avoid;
+ }
+ 
+ /* Column Behavior */
+ th, td {
+  word-break: break-word;
+  white-space: normal;
+ }
+ 
+ /* Footer (Print-Only) */
+ .print-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10mm 15mm;
+  font-size: 9pt;
+  color: #64748b;
+  border-top: 1px solid #e2e8f0;
+ }
+ 
+ .print-footer-logo {
+  height: 24px;
+  object-fit: contain;
+ }
+ 
+ /* Header Logo (Print Optimized) */
+ .print-header-logo {
+  background: #fff !important;
+  max-height: 80px;
+  width: auto;
+  object-fit: contain;
+ }
+}
+
+/* Role specific hiding */
+body:not(.is-admin) .admin-only{display:none !important;}
+
+/* Audio Toggle Button */
+.audio-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid rgba(11,114,133,0.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  transition: all 0.2s ease;
+}
+
+.audio-toggle:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.audio-toggle.muted {
+  opacity: 0.6;
+}
+
+.audio-toggle svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .audio-toggle {
+    display: none;
+  }
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Admin Login Modal -->
+<div id="loginModal" class="login-overlay" style="display:none;">
+ <div class="login-box">
+  <div class="logo" style="margin:0 auto 20px;width:60px;height:60px;font-size:24px">A</div>
+  <h2>Admin Access</h2>
+  <p>Enter password to unlock admin features</p>
+  <input type="password" id="adminPassInput" placeholder="Password">
+  <button class="btn primary" onclick="checkAdminPassword()">Unlock Admin</button>
+  <div class="login-error" id="loginErrorMsg">Incorrect password</div>
+ </div>
+</div>
+
+<div class="container" id="mainApp">
+ <header class="header no-print" role="banner">
+  <div class="brand">
+   <div id="brandLogo" class="logo">QP</div>
+   <div>
+    <h1 id="companyNameDisplay">QuotationPRO</h1>
+    <p class="small" id="companyAddressDisplay">Professional Quotation System</p>
+   </div>
+  </div>
+  <div class="header-controls">
+   <select id="roleSelect" class="role-select" aria-label="Role" onchange="handleRoleChange(this.value)">
+    <option value="sales" selected>Sales</option>
+    <option value="admin">Admin</option>
+   </select>
+   <button class="btn secondary admin-only" id="openSettingsBtn" onclick="openSettings()">Settings</button>
+  </div>
+ </header>
+ <main class="grid">
+  <aside>
+   <section class="card" aria-labelledby="dbTitle">
+    <div style="display:flex;align-items:center;gap:8px">
+     <h3 id="dbTitle">Product Database</h3>
+     <div style="margin-left:auto"><span id="dbCount" class="btn secondary mono">0 items</span></div>
+    </div>
+    <div class="small" style="margin-top:8px">Import Excel-compatible CSV with columns: Code, Description, Unit, Unit Price.</div>
+    <div id="fileDrop" class="file-drop no-print" tabindex="0" aria-label="Import products CSV">
+     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px;color:var(--primary);opacity:0.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+     <div>Click or drop CSV file here to import</div>
+     <input type="file" id="csvInput" accept=".csv" style="display:none">
+    </div>
+    <div style="margin-top:12px" class="admin-only">
+     <button class="btn secondary" id="downloadSampleBtn" style="width:100%" onclick="downloadSampleCSV()">Download CSV Template</button>
+    </div>
+    <div style="margin-top:12px">
+     <label class="small">Search products</label>
+     <div class="autocomplete">
+      <input id="itemSearch" class="input" placeholder="Type code or description..." autocomplete="off"/>
+      <div id="autolist" class="autolist" style="display:none"></div>
+     </div>
+    </div>
+   </section>
+   <section class="card no-print" style="margin-top:12px">
+    <h3>Actions</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <!-- Add Item button adds regular line item -->
+     <button class="btn primary" id="addBlankBtn" onclick="addBlank()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Add Item
+     </button>
+     <!-- Visual blank button adds yellow row -->
+     <button class="btn add-yellow" id="addVisualBlankBtn" onclick="addVisualBlank()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Add Visual Blank
+     </button>
+     <button class="btn secondary" id="historyBtn" onclick="openHistory()">History</button>
+     <button class="btn primary" id="generateQuotationBtn" onclick="saveAndPrint()">Generate Quotation</button>
+    </div>
+   </section>
+  </aside>
+  <section>
+   <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+     <div><h3>Quotation Builder</h3></div>
+     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <div class="small">Quote #</div>
+      <div class="btn secondary mono" id="quoteNumber">—</div>
+      <input id="quoteDate" type="date" class="input" style="width:150px">
+      <input id="validUntil" type="date" class="input" style="width:150px">
+     </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+     <div>
+      <label class="small">Client Name *</label>
+      <input id="clientName" class="input" required>
+     </div>
+     <div>
+      <label class="small">Client Company</label>
+      <input id="clientCompany" class="input">
+     </div>
+     <div>
+      <label class="small">Project / Reference</label>
+      <input id="projectRef" class="input">
+     </div>
+     <div>
+      <label class="small">Prepared By</label>
+      <input id="preparedBy" class="input">
+     </div>
+    </div>
+   </section>
+   <section class="card" style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+     <h3>Line Items</h3>
+     <div style="display:flex;gap:8px">
+      <button class="btn secondary" id="newQuoteBtn" onclick="newQuote()">New</button>
+      <button class="btn secondary" id="duplicateBtn" onclick="duplicateCurrent()">Duplicate</button>
+      <button class="btn primary" id="saveAndPrintBtn" onclick="saveAndPrint()">Save & Print</button>
+     </div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px">
+     <table class="data" id="lineTable">
+      <thead>
+       <tr>
+        <th>#</th>
+        <th>Code</th>
+        <th>Description</th>
+        <th>Qty</th>
+        <th>Unit</th>
+        <th>Unit Price</th>
+        <th>Disc %</th>
+        <th>Amount</th>
+        <th></th>
+       </tr>
+      </thead>
+      <tbody id="lineBody">
+       <tr><td colspan="9" class="center" style="padding:18px;color:var(--muted)">No items added yet</td></tr>
+      </tbody>
+     </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+     <div><button class="btn secondary" id="clearAllBtn" style="display:none" onclick="clearAll()">Clear All</button></div>
+     <div class="small">Press Enter in product search to add</div>
+    </div>
+   </section>
+   <div style="display:grid;grid-template-columns:1fr 360px;gap:12px;margin-top:12px">
+    <div>
+     <section class="card">
+      <h3>Notes</h3>
+      <textarea id="notes" class="input" rows="4" placeholder="Notes, delivery, payment terms..."></textarea>
+     </section>
+    </div>
+    <aside class="totals card no-print" id="totalsPanel">
+     <div class="row"><div class="small">Items</div><div id="totalItems" class="mono">0</div></div>
+     <div class="row"><div class="small">Subtotal</div><div id="subtotal" class="big mono">0.00</div></div>
+     <div style="margin-top:10px">
+      <div class="small" style="font-weight:700">Payment Terms</div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+       <input id="term1Pct" class="input" style="width:80px" type="number" min="0" max="100" value="50">%<input id="term1Label" class="input" placeholder="Advance" style="flex:1">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+       <input id="term2Pct" class="input" style="width:80px" type="number" min="0" max="100" value="50">%<input id="term2Label" class="input" placeholder="Upon Delivery" style="flex:1">
+      </div>
+      <div id="paymentTermsSummary" class="small" style="margin-top:8px"></div>
+     </div>
+     <div id="discountBlock" style="margin-top:12px;display:none">
+      <div class="small" style="font-weight:700">Discount</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+       <input id="discountPercent" class="input" style="width:120px" type="number" min="0" max="100" step="0.01" value="0">% 
+       <div id="discountAmt" class="mono">0.00</div>
+      </div>
+     </div>
+     <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+      <div class="small">VAT 15%</div>
+      <div id="vatTotal" class="mono">0.00</div>
+     </div>
+     <div style="margin-top:10px;border-top:1px solid rgba(255,255,255,0.06);padding-top:8px;display:flex;justify-content:space-between;align-items:center">
+      <div class="small">Total</div>
+      <div id="grandTotal" class="big mono">0.00</div>
+     </div>
+    </aside>
+   </div>
+  </section>
+ </main>
+ <div class="footer">© <span id="footerCompany">QuotationPRO</span></div>
+</div>
+
+<!-- Audio Toggle Button -->
+<button class="audio-toggle no-print" id="audioToggle" onclick="toggleAudio()" aria-label="Toggle sound">
+ <svg id="audioIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+ </svg>
+ <svg id="audioIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+  <line x1="23" y1="9" x2="17" y2="15"></line>
+  <line x1="17" y1="9" x2="23" y2="15"></line>
+ </svg>
+</button>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal" aria-hidden="true">
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h3>Company Settings</h3>
+   <button class="btn secondary" onclick="closeSettings()">Close</button>
+  </div>
+  <div style="margin-top:12px;display:grid;gap:8px">
+   <label>Company Name</label><input id="companyName" class="input">
+   <label>Company Address</label><textarea id="companyAddress" class="input" rows="3"></textarea>
+   <label>Currency</label>
+   <select id="currencySelect" class="input">
+    <option value="SAR">SAR (Saudi Riyal)</option>
+    <option value="USD">USD (US Dollar)</option>
+    <option value="EUR">EUR (Euro)</option>
+    <option value="GBP">GBP (British Pound)</option>
+   </select>
+   <label>Admin Password</label>
+   <input type="password" id="adminPassword" class="input" placeholder="Set new admin password">
+   <label>Company Logo</label>
+   <input id="companyLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(this)">
+   <div id="logoPreviewWrap" style="margin-top:8px"></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+   <button class="btn secondary" onclick="closeSettings()">Cancel</button>
+   <button class="btn primary" onclick="saveSettings()">Save Settings</button>
+  </div>
+ </div>
+</div>
+
+<!-- History Modal -->
+<div id="historyModal" class="modal" aria-hidden="true">
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+   <h3>Quotation History</h3>
+   <button class="btn secondary" onclick="closeHistory()">Close</button>
+  </div>
+  <div id="historyList" style="max-height:60vh;overflow:auto"></div>
+ </div>
+</div>
+
+<script>
+// === AUDIO SYSTEM ===
+const AudioSystem = {
+ context: null,
+ masterGain: null,
+ enabled: true,
+ reducedMotion: false,
+ reducedSound: false,
+ 
+ // Sound effect synthesis parameters
+ sounds: {
+  logoWhoosh: { duration: 1.5, type: 'whoosh' },
+  glassShimmer: { duration: 0.4, type: 'shimmer' },
+  dropHit: { duration: 0.1, type: 'noise' },
+  dataTick: { duration: 0.05, type: 'tick' },
+  thump: { duration: 0.15, type: 'thump' },
+  magneticSnap: { duration: 0.12, type: 'snap' },
+  elasticPop: { duration: 0.15, type: 'pop' },
+  rippleChime: { duration: 0.3, type: 'chime' },
+  warmSwell: { duration: 0.4, type: 'swell' },
+  airySparkle: { duration: 0.25, type: 'sparkle' },
+  pulsePing: { duration: 0.1, type: 'ping' },
+  tick: { duration: 0.03, type: 'tick' },
+  click: { duration: 0.05, type: 'click' },
+  rustle: { duration: 0.4, type: 'noise' },
+  pageFlip: { duration: 0.3, type: 'flip' },
+  successChime: { duration: 0.6, type: 'chime' },
+  lowSweep: { duration: 0.5, type: 'sweep' },
+  stereoWhoosh: { duration: 0.3, type: 'whoosh' },
+  pitchResolve: { duration: 0.4, type: 'resolve' }
+ },
+ 
+ init() {
+  // Check accessibility preferences
+  this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  this.reducedSound = window.matchMedia('(prefers-reduced-transparency: reduce)').matches; // Proxy for sound sensitivity
+  
+  // Load user preference
+  const saved = localStorage.getItem('qp_audio_enabled');
+  if (saved !== null) this.enabled = saved === 'true';
+  
+  // Don't initialize audio context until user interaction (browser policy)
+  this.updateUI();
+  
+  // Listen for preference changes
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+   this.reducedMotion = e.matches;
+  });
+ },
+ 
+ async ensureContext() {
+  if (!this.context) {
+   this.context = new (window.AudioContext || window.webkitAudioContext)();
+   this.masterGain = this.context.createGain();
+   this.masterGain.gain.value = this.enabled ? 0.7 : 0; // -3dB headroom
+   this.masterGain.connect(this.context.destination);
+  }
+  if (this.context.state === 'suspended') {
+   await this.context.resume();
+  }
+ },
+ 
+ toggle() {
+  this.enabled = !this.enabled;
+  localStorage.setItem('qp_audio_enabled', this.enabled);
+  if (this.masterGain) {
+   this.masterGain.gain.setTargetAtTime(this.enabled ? 0.7 : 0, this.context.currentTime, 0.1);
+  }
+  this.updateUI();
+  return this.enabled;
+ },
+ 
+ updateUI() {
+  const btn = document.getElementById('audioToggle');
+  const onIcon = document.getElementById('audioIconOn');
+  const offIcon = document.getElementById('audioIconOff');
+  if (btn && onIcon && offIcon) {
+   btn.classList.toggle('muted', !this.enabled);
+   onIcon.style.display = this.enabled ? 'block' : 'none';
+   offIcon.style.display = this.enabled ? 'none' : 'block';
+   btn.setAttribute('aria-pressed', this.enabled);
+  }
+ },
+ 
+ // Check if should play
+ shouldPlay() {
+  return this.enabled && !this.reducedMotion && !this.reducedSound && this.context;
+ },
+ 
+ // Debounce rapid triggers
+ debounceTimers: {},
+ debounce(key, fn, delay = 50) {
+  clearTimeout(this.debounceTimers[key]);
+  this.debounceTimers[key] = setTimeout(fn, delay);
+ },
+ 
+ // Synthesize sounds procedurally (no external files needed)
+ async play(soundName, options = {}) {
+  if (!this.shouldPlay()) return;
+  await this.ensureContext();
+  
+  const sound = this.sounds[soundName];
+  if (!sound) return;
+  
+  const ctx = this.context;
+  const now = ctx.currentTime;
+  const master = this.masterGain;
+  
+  // Peak -12dBFS, Integrated -18 LUFS target
+  const baseGain = 0.25; // -12dB
+  
+  switch (sound.type) {
+   case 'whoosh':
+    this.createWhoosh(ctx, now, master, baseGain, options);
+    break;
+   case 'shimmer':
+    this.createShimmer(ctx, now, master, baseGain * 0.6, options);
+    break;
+   case 'noise':
+    this.createNoise(ctx, now, master, baseGain * 0.5, sound.duration, options);
+    break;
+   case 'tick':
+    this.createTick(ctx, now, master, baseGain * 0.4, options);
+    break;
+   case 'thump':
+    this.createThump(ctx, now, master, baseGain * 0.8, options);
+    break;
+   case 'snap':
+    this.createSnap(ctx, now, master, baseGain * 0.7, options);
+    break;
+   case 'pop':
+    this.createPop(ctx, now, master, baseGain * 0.6, options);
+    break;
+   case 'chime':
+    this.createChime(ctx, now, master, baseGain * 0.5, options);
+    break;
+   case 'swell':
+    this.createSwell(ctx, now, master, baseGain * 0.6, options);
+    break;
+   case 'sparkle':
+    this.createSparkle(ctx, now, master, baseGain * 0.4, options);
+    break;
+   case 'ping':
+    this.createPing(ctx, now, master, baseGain * 0.3, options);
+    break;
+   case 'click':
+    this.createClick(ctx, now, master, baseGain * 0.5, options);
+    break;
+   case 'flip':
+    this.createFlip(ctx, now, master, baseGain * 0.6, options);
+    break;
+   case 'sweep':
+    this.createSweep(ctx, now, master, baseGain * 0.7, options);
+    break;
+   case 'resolve':
+    this.createResolve(ctx, now, master, baseGain * 0.5, options);
+    break;
+  }
+ },
+ 
+ // === SYNTHESIS METHODS ===
+ 
+ createWhoosh(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(200, now);
+  osc.frequency.exponentialRampToValueAtTime(800, now + 0.3);
+  osc.frequency.exponentialRampToValueAtTime(400, now + 1.5);
+  
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(300, now);
+  filter.frequency.linearRampToValueAtTime(2000, now + 0.5);
+  filter.frequency.linearRampToValueAtTime(400, now + 1.5);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.1);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+  
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 1.5);
+ },
+ 
+ createShimmer(ctx, now, master, gain, options) {
+  // Multiple detuned oscillators for glassy texture
+  const freqs = [800, 1000, 1200, 1500];
+  freqs.forEach((f, i) => {
+   const osc = ctx.createOscillator();
+   const gainNode = ctx.createGain();
+   const filter = ctx.createBiquadFilter();
+   
+   osc.type = 'sine';
+   osc.frequency.value = f + (Math.random() * 20 - 10);
+   
+   filter.type = 'highpass';
+   filter.frequency.value = 600;
+   
+   const delay = i * 0.02;
+   gainNode.gain.setValueAtTime(0, now + delay);
+   gainNode.gain.linearRampToValueAtTime(gain * 0.25, now + delay + 0.05);
+   gainNode.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.4);
+   
+   osc.connect(filter);
+   filter.connect(gainNode);
+   gainNode.connect(master);
+   
+   osc.start(now + delay);
+   osc.stop(now + delay + 0.4);
+  });
+ },
+ 
+ createNoise(ctx, now, master, gain, duration, options) {
+  const bufferSize = ctx.sampleRate * duration;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  
+  for (let i = 0; i < bufferSize; i++) {
+   data[i] = Math.random() * 2 - 1;
+  }
+  
+  const noise = ctx.createBufferSource();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  noise.buffer = buffer;
+  
+  filter.type = 'bandpass';
+  filter.frequency.value = options.frequency || 1000;
+  filter.Q.value = 1;
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.02);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  
+  noise.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  noise.start(now);
+ },
+ 
+ createTick(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'square';
+  osc.frequency.value = options.freq || 2000;
+  
+  gainNode.gain.setValueAtTime(gain, now);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  
+  // Highpass to remove low-end click thump
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 1000;
+  
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.05);
+ },
+ 
+ createThump(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, now);
+  osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+  
+  gainNode.gain.setValueAtTime(gain, now);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+  
+  osc.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.15);
+ },
+ 
+ createSnap(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(400, now);
+  osc.frequency.exponentialRampToValueAtTime(100, now + 0.12);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.01);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+  
+  osc.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.12);
+ },
+ 
+ createPop(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(600, now);
+  osc.frequency.exponentialRampToValueAtTime(300, now + 0.15);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.02);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+  
+  osc.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.15);
+ },
+ 
+ createChime(ctx, now, master, gain, options) {
+  // Bell-like tone with harmonics
+  const freqs = [1, 2, 3, 4.2]; // Harmonic ratios
+  const baseFreq = options.freq || 880;
+  
+  freqs.forEach((ratio, i) => {
+   const osc = ctx.createOscillator();
+   const gainNode = ctx.createGain();
+   
+   osc.type = i === 0 ? 'sine' : 'triangle';
+   osc.frequency.value = baseFreq * ratio;
+   
+   const delay = i * 0.01;
+   const duration = 0.3 + (i * 0.1);
+   
+   gainNode.gain.setValueAtTime(0, now + delay);
+   gainNode.gain.linearRampToValueAtTime(gain * (0.5 ** i), now + delay + 0.02);
+   gainNode.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+   
+   osc.connect(gainNode);
+   gainNode.connect(master);
+   
+   osc.start(now + delay);
+   osc.stop(now + delay + duration);
+  });
+ },
+ 
+ createSwell(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(200, now);
+  osc.frequency.linearRampToValueAtTime(400, now + 0.4);
+  
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(400, now);
+  filter.frequency.linearRampToValueAtTime(1200, now + 0.4);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.2);
+  gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+  
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.4);
+ },
+ 
+ createSparkle(ctx, now, master, gain, options) {
+  // Random high-frequency sparkles
+  for (let i = 0; i < 6; i++) {
+   const osc = ctx.createOscillator();
+   const gainNode = ctx.createGain();
+   
+   osc.type = 'sine';
+   osc.frequency.value = 3000 + Math.random() * 2000;
+   
+   const delay = Math.random() * 0.15;
+   
+   gainNode.gain.setValueAtTime(0, now + delay);
+   gainNode.gain.linearRampToValueAtTime(gain * 0.3, now + delay + 0.01);
+   gainNode.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.1);
+   
+   osc.connect(gainNode);
+   gainNode.connect(master);
+   
+   osc.start(now + delay);
+   osc.stop(now + delay + 0.1);
+  }
+ },
+ 
+ createPing(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'sine';
+  osc.frequency.value = 1200;
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain * 0.5, now + 0.01);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+  
+  osc.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.1);
+ },
+ 
+ createClick(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'square';
+  osc.frequency.value = 1000;
+  
+  // Very short, sharp
+  gainNode.gain.setValueAtTime(gain, now);
+  gainNode.gain.setValueAtTime(0, now + 0.005);
+  
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 2000;
+  filter.Q.value = 2;
+  
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.005);
+ },
+ 
+ createFlip(ctx, now, master, gain, options) {
+  // Paper flip sound - filtered noise with pitch sweep
+  const bufferSize = ctx.sampleRate * 0.3;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  
+  for (let i = 0; i < bufferSize; i++) {
+   data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize); // Decay
+  }
+  
+  const noise = ctx.createBufferSource();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  noise.buffer = buffer;
+  
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(800, now);
+  filter.frequency.linearRampToValueAtTime(400, now + 0.3);
+  filter.Q.value = 3;
+  
+  gainNode.gain.setValueAtTime(gain, now);
+  gainNode.gain.linearRampToValueAtTime(0, now + 0.3);
+  
+  noise.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  noise.start(now);
+ },
+ 
+ createSweep(ctx, now, master, gain, options) {
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(100, now);
+  osc.frequency.exponentialRampToValueAtTime(50, now + 0.5);
+  
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(200, now);
+  filter.frequency.linearRampToValueAtTime(800, now + 0.5);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.1);
+  gainNode.gain.linearRampToValueAtTime(0, now + 0.5);
+  
+  osc.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.5);
+ },
+ 
+ createResolve(ctx, now, master, gain, options) {
+  // Cyan to orange pitch shift
+  const osc = ctx.createOscillator();
+  const gainNode = ctx.createGain();
+  
+  osc.type = 'sine';
+  // Cyan frequency (~520Hz) to orange frequency (~280Hz)
+  osc.frequency.setValueAtTime(520, now);
+  osc.frequency.exponentialRampToValueAtTime(280, now + 0.4);
+  
+  gainNode.gain.setValueAtTime(0, now);
+  gainNode.gain.linearRampToValueAtTime(gain, now + 0.05);
+  gainNode.gain.linearRampToValueAtTime(gain * 0.5, now + 0.4);
+  
+  osc.connect(gainNode);
+  gainNode.connect(master);
+  
+  osc.start(now);
+  osc.stop(now + 0.4);
+ }
+};
+
+// === STATE & CONFIG ===
+const ADMIN_PASSWORD_KEY = 'qp_admin_pass_v2';
+const SETTINGS_KEY = 'qp_settings_v2';
+const HISTORY_KEY = 'qp_history_v2';
+
+let currentRole = 'sales';
+let isAuthenticated = false;
+let adminPassword = localStorage.getItem(ADMIN_PASSWORD_KEY) || 'admin';
+
+const App = {
+ productDatabase: [],
+ currentQuote: null,
+ quoteSerial: 1,
+ settings: {
+  companyName: 'QuotationPRO',
+  companyAddress: '',
+  logoDataUrl: null,
+  vat: 15,
+  currency: 'SAR'
+ }
+};
+
+// === UTILS ===
+const $ = sel => document.querySelector(sel);
+const fmtMoney = (v, currency) => {
+ const n = Number(v) || 0;
+ const symbols = {SAR:'﷼',USD:'$',EUR:'€',GBP:'£'};
+ const symbol = symbols[currency] || symbols.SAR;
+ return `${currency} ${symbol} ${n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const parseNum = (v, d=0) => {
+ const n = parseFloat(String(v||'').replace(/,/g,''));
+ return Number.isFinite(n)?n:d;
+};
+
+// === AUDIO TOGGLE ===
+function toggleAudio() {
+ const enabled = AudioSystem.toggle();
+ // Play test sound when enabling
+ if (enabled) {
+  AudioSystem.play('click');
+ }
+}
+
+// === ADMIN ROLE MANAGEMENT ===
+function handleRoleChange(role) {
+ if (role === 'admin') {
+  $('#loginModal').style.display = 'flex';
+  $('#adminPassInput').value = '';
+  $('#adminPassInput').focus();
+  $('#loginErrorMsg').style.display = 'none';
+  $('#roleSelect').value = 'sales';
+ } else {
+  setSalesMode();
+ }
+}
+
+function checkAdminPassword() {
+ const input = $('#adminPassInput').value;
+ if (input === adminPassword) {
+  $('#loginModal').style.display = 'none';
+  setAdminMode();
+ } else {
+  $('#loginErrorMsg').style.display = 'block';
+  $('#adminPassInput').value = '';
+ }
+}
+
+function setAdminMode() {
+ currentRole = 'admin';
+ isAuthenticated = true;
+ $('#roleSelect').value = 'admin';
+ document.body.classList.add('is-admin');
+}
+
+function setSalesMode() {
+ currentRole = 'sales';
+ isAuthenticated = false;
+ document.body.classList.remove('is-admin');
+}
+
+$('#loginModal').addEventListener('click', (e) => {
+ if (e.target === $('#loginModal')) $('#loginModal').style.display = 'none';
+});
+
+$('#adminPassInput').addEventListener('keypress', (e) => {
+ if (e.key === 'Enter') checkAdminPassword();
+});
+
+// === SETTINGS ===
+function openSettings() {
+ if (currentRole !== 'admin') return;
+ $('#settingsModal').classList.add('active');
+ $('#companyName').value = App.settings.companyName;
+ $('#companyAddress').value = App.settings.companyAddress;
+ $('#currencySelect').value = App.settings.currency;
+ $('#adminPassword').value = '';
+ if (App.settings.logoDataUrl) {
+  $('#logoPreviewWrap').innerHTML = `<img src="${App.settings.logoDataUrl}" class="logo-preview">`;
+ }
+ AudioSystem.play('magneticSnap');
+}
+
+function closeSettings() {
+ $('#settingsModal').classList.remove('active');
+ AudioSystem.play('elasticPop');
+}
+
+function saveSettings() {
+ App.settings.companyName = $('#companyName').value || 'QuotationPRO';
+ App.settings.companyAddress = $('#companyAddress').value || '';
+ App.settings.currency = $('#currencySelect').value || 'SAR';
+ 
+ const newPass = $('#adminPassword').value;
+ if (newPass) {
+  adminPassword = newPass;
+  localStorage.setItem(ADMIN_PASSWORD_KEY, adminPassword);
+ }
+ 
+ localStorage.setItem(SETTINGS_KEY, JSON.stringify(App.settings));
+ 
+ $('#companyNameDisplay').textContent = App.settings.companyName;
+ $('#companyAddressDisplay').textContent = App.settings.companyAddress || 'Professional Quotation System';
+ $('#footerCompany').textContent = App.settings.companyName;
+ 
+ if (App.settings.logoDataUrl) {
+  $('#brandLogo').innerHTML = `<img src="${App.settings.logoDataUrl}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">`;
+ }
+ 
+ renderTotals();
+ closeSettings();
+ AudioSystem.play('successChime');
+}
+
+function handleLogoUpload(input) {
+ const file = input.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = (e) => {
+  App.settings.logoDataUrl = e.target.result;
+  $('#logoPreviewWrap').innerHTML = `<img src="${e.target.result}" class="logo-preview">`;
+  AudioSystem.play('rippleChime');
+ };
+ reader.readAsDataURL(file);
+}
+
+function loadSettings() {
+ const saved = localStorage.getItem(SETTINGS_KEY);
+ if (saved) {
+  try { App.settings = JSON.parse(saved); } catch(e){}
+ }
+ $('#companyNameDisplay').textContent = App.settings.companyName;
+ $('#companyAddressDisplay').textContent = App.settings.companyAddress || 'Professional Quotation System';
+ $('#footerCompany').textContent = App.settings.companyName;
+ if (App.settings.logoDataUrl) {
+  $('#brandLogo').innerHTML = `<img src="${App.settings.logoDataUrl}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">`;
+ }
+}
+
+// === CSV ===
+function downloadSampleCSV() {
+ if (currentRole !== 'admin') { alert('Admin access required'); return; }
+ const csv = `Code,Description,Unit,Unit Price
+LAPTOP-001,Business Laptop,EA,3500.00
+MOUSE-001,Wireless Mouse,EA,89.00`;
+ const blob = new Blob([csv], {type:'text/csv'});
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url; a.download = 'sample_products.csv'; a.click();
+ URL.revokeObjectURL(url);
+ AudioSystem.play('click');
+}
+
+function parseCSVLine(line) {
+ const out = []; let cur = '', inQuotes = false;
+ for (let i = 0; i < line.length; i++) {
+  const ch = line[i];
+  if (inQuotes) {
+   if (ch === '"') { if (line[i+1] === '"') { cur += '"'; i++; } else inQuotes = false; }
+   else cur += ch;
+  } else {
+   if (ch === '"') inQuotes = true;
+   else if (ch === ',') { out.push(cur); cur = ''; }
+   else cur += ch;
+  }
+ }
+ out.push(cur); return out;
+}
+
+async function importCSV(file) {
+ if (!file) return;
+ App.productDatabase = []; $('#dbCount').textContent = 'Importing...';
+ 
+ // Audio: Drop hit
+ AudioSystem.play('dropHit');
+ 
+ try {
+  const text = await file.text();
+  const lines = text.split(/\r?\n/);
+  let header = null, mapped = null;
+  let rowCount = 0;
+  
+  for (const line of lines) {
+   if (!line.trim()) continue;
+   const cols = parseCSVLine(line);
+   if (!header) {
+    header = cols.map(c => String(c||'').toLowerCase().trim());
+    mapped = {
+     code: header.findIndex(h => h.includes('code')),
+     description: header.findIndex(h => h.includes('desc')),
+     unit: header.findIndex(h => h.includes('unit')),
+     unitPrice: header.findIndex(h => h.includes('price'))
+    };
+    if (mapped.code===-1||mapped.description===-1||mapped.unit===-1||mapped.unitPrice===-1) {
+     alert('CSV must contain: Code, Description, Unit, Unit Price');
+     $('#dbCount').textContent = '0 items'; return;
+    }
+    continue;
+   }
+   App.productDatabase.push({
+    Code: cols[mapped.code]?.trim()||'',
+    Description: cols[mapped.description]?.trim()||'',
+    Unit: cols[mapped.unit]?.trim()||'EA',
+    UnitPrice: parseNum(cols[mapped.unitPrice])
+   });
+   rowCount++;
+   
+   // Audio: Data tick with debounce
+   AudioSystem.debounce('csvRow', () => {
+    AudioSystem.play('dataTick');
+   }, 30);
+  }
+  
+  $('#dbCount').textContent = `${App.productDatabase.length} items`;
+  
+  // Audio: Final thump
+  setTimeout(() => AudioSystem.play('thump'), 200);
+  
+  alert(`Imported ${App.productDatabase.length} products`);
+ } catch(err) { 
+  alert('Import failed'); 
+  $('#dbCount').textContent = '0 items'; 
+ }
+}
+
+$('#fileDrop').addEventListener('click', () => $('#csvInput').click());
+$('#csvInput').addEventListener('change', (e) => {
+ if (e.target.files[0]) importCSV(e.target.files[0]);
+ e.target.value = '';
+});
+$('#fileDrop').addEventListener('dragover', (e) => { 
+ e.preventDefault(); 
+ $('#fileDrop').classList.add('dragover'); 
+});
+$('#fileDrop').addEventListener('dragleave', () => $('#fileDrop').classList.remove('dragover'));
+$('#fileDrop').addEventListener('drop', (e) => {
+ e.preventDefault(); 
+ $('#fileDrop').classList.remove('dragover');
+ if (e.dataTransfer.files[0]) importCSV(e.dataTransfer.files[0]);
+});
+
+// === PRODUCT SEARCH ===
+$('#itemSearch').addEventListener('input', (e) => {
+ const term = e.target.value.toLowerCase();
+ if (!term) { 
+  $('#autolist').style.display = 'none'; 
+  return; 
+ }
+ const matches = App.productDatabase.filter(p => 
+  p.Code.toLowerCase().includes(term) || p.Description.toLowerCase().includes(term)
+ ).slice(0, 10);
+ 
+ if ($('#autolist').style.display === 'none' && matches.length > 0) {
+  // Audio: Dropdown appear
+  AudioSystem.play('magneticSnap');
+ }
+ 
+ $('#autolist').innerHTML = matches.map(p => `
+  <div class="item" onclick="selectProduct('${p.Code.replace(/'/g,"\\'")}')">
+   <div><div class="code">${p.Code}</div><div class="small">${p.Description}</div></div>
+   <div class="small">${p.Unit}</div>
+  </div>
+ `).join('');
+ $('#autolist').style.display = matches.length ? 'block' : 'none';
+});
+
+$('#itemSearch').addEventListener('keydown', (e) => {
+ if (e.key === 'Enter') {
+  const term = e.target.value.trim();
+  if (term) { 
+   addProductByCode(term); 
+   e.target.value = ''; 
+   $('#autolist').style.display = 'none';
+   AudioSystem.play('elasticPop');
+  }
+ }
+});
+
+function selectProduct(code) {
+ const p = App.productDatabase.find(x => x.Code === code);
+ if (p) {
+  addLineItem(p);
+  // Audio: Selection and landing
+  AudioSystem.play('elasticPop');
+  setTimeout(() => AudioSystem.play('rippleChime'), 100);
+ }
+ $('#itemSearch').value = ''; 
+ $('#autolist').style.display = 'none';
+}
+
+// === QUOTE MANAGEMENT ===
+function createQuote() {
+ App.quoteSerial = parseInt(localStorage.getItem('qp_serial_v2') || '1');
+ const num = `Q-${new Date().getFullYear()}-${String(App.quoteSerial).padStart(4,'0')}`;
+ App.currentQuote = {
+  number: num,
+  date: new Date().toISOString().split('T')[0],
+  validUntil: new Date(Date.now()+30*86400000).toISOString().split('T')[0],
+  clientName: '', clientCompany: '', projectRef: '', preparedBy: '',
+  items: [],
+  subtotal: 0, discountPercent: 0, discountAmount: 0, vatAmount: 0, total: 0,
+  paymentTerms: [{pct:50, label:'Advance'}, {pct:50, label:'Upon Delivery'}],
+  notes: ''
+ };
+ renderQuote();
+}
+
+function renderQuote() {
+ $('#quoteNumber').textContent = App.currentQuote.number;
+ $('#quoteDate').value = App.currentQuote.date;
+ $('#validUntil').value = App.currentQuote.validUntil;
+ $('#clientName').value = App.currentQuote.clientName;
+ $('#clientCompany').value = App.currentQuote.clientCompany;
+ $('#projectRef').value = App.currentQuote.projectRef;
+ $('#preparedBy').value = App.currentQuote.preparedBy;
+ $('#notes').value = App.currentQuote.notes || '';
+ $('#term1Pct').value = App.currentQuote.paymentTerms[0]?.pct || 50;
+ $('#term2Pct').value = App.currentQuote.paymentTerms[1]?.pct || 50;
+ $('#term1Label').value = App.currentQuote.paymentTerms[0]?.label || 'Advance';
+ $('#term2Label').value = App.currentQuote.paymentTerms[1]?.label || 'Upon Delivery';
+ renderLineItems();
+ recalc();
+}
+
+function addLineItem(product) {
+ App.currentQuote.items.push({
+  id: uid(),
+  Code: product?.Code || '',
+  Description: product?.Description || '',
+  Unit: product?.Unit || 'EA',
+  Quantity: 1,
+  UnitPrice: product?.UnitPrice || 0,
+  Discount: 0,
+  Amount: product?.UnitPrice || 0,
+  isVisualBlank: false
+ });
+ renderLineItems();
+ recalc();
+}
+
+function addProductByCode(code) {
+ const p = App.productDatabase.find(x => x.Code === code);
+ addLineItem(p || {Code: code});
+}
+
+// === ADD BLANK - Regular line item for quotation ===
+function addBlank() {
+ App.currentQuote.items.push({
+  id: uid(),
+  Code: '',
+  Description: '',
+  Unit: 'EA',
+  Quantity: 1,
+  UnitPrice: 0,
+  Discount: 0,
+  Amount: 0,
+  isVisualBlank: false
+ });
+ renderLineItems();
+ recalc();
+ AudioSystem.play('magneticSnap');
+}
+
+// === VISUAL BLANK ROW - Yellow, user input, no calc, appears in print ===
+function addVisualBlank() {
+ App.currentQuote.items.push({
+  id: uid(),
+  Code: '',
+  Description: '',
+  Unit: '',
+  Quantity: '',
+  UnitPrice: '',
+  Discount: '',
+  Amount: '',
+  isVisualBlank: true
+ });
+ renderLineItems();
+ 
+ // Audio: Warm swell at start
+ AudioSystem.play('warmSwell');
+ // Audio: Sparkle during glow
+ setTimeout(() => AudioSystem.play('airySparkle'), 200);
+ // Audio: Subtle ping when ready
+ setTimeout(() => AudioSystem.play('pulsePing'), 600);
+}
+
+function newQuote() {
+ if (App.currentQuote.items.length && !confirm('Start new quote?')) return;
+ createQuote();
+ AudioSystem.play('sweep');
+}
+
+function duplicateCurrent() {
+ const old = JSON.parse(JSON.stringify(App.currentQuote));
+ App.quoteSerial++;
+ localStorage.setItem('qp_serial_v2', App.quoteSerial);
+ old.number = `Q-${new Date().getFullYear()}-${String(App.quoteSerial).padStart(4,'0')}`;
+ old.date = new Date().toISOString().split('T')[0];
+ App.currentQuote = old;
+ renderQuote();
+ AudioSystem.play('click');
+}
+
+function clearAll() {
+ if (!confirm('Clear all items?')) return;
+ App.currentQuote.items = [];
+ renderLineItems();
+ recalc();
+ AudioSystem.play('thump');
+}
+
+// === LINE ITEM OPERATIONS ===
+window.updateLine = function(id, field, value) {
+ const it = App.currentQuote.items.find(x => x.id === id);
+ if (!it) return;
+ 
+ // Update the field value
+ it[field] = value;
+ 
+ // For visual blanks, don't calculate amounts
+ if (it.isVisualBlank) return;
+ 
+ // Regular items: calculate amount
+ if (field === 'Quantity' || field === 'UnitPrice' || field === 'Discount') {
+  const qty = parseNum(it.Quantity);
+  const price = parseNum(it.UnitPrice);
+  const disc = Math.min(100, Math.max(0, parseNum(it.Discount)));
+  it.Amount = +(qty * price * (1 - disc/100)).toFixed(4);
+  renderLineItems();
+  recalc();
+  
+  // Audio: Calculation tick
+  AudioSystem.debounce('calc', () => {
+   AudioSystem.play('tick');
+  }, 50);
+ }
+};
+
+window.removeLine = function(id) {
+ App.currentQuote.items = App.currentQuote.items.filter(x => x.id !== id);
+ renderLineItems();
+ recalc();
+ AudioSystem.play('thump');
+};
+
+function renderLineItems() {
+ const tbody = $('#lineBody');
+ const items = App.currentQuote.items;
+ if (!items.length) {
+  tbody.innerHTML = '<tr><td colspan="9" class="center" style="padding:18px;color:var(--muted)">No items added yet</td></tr>';
+  $('#clearAllBtn').style.display = 'none';
+  $('#totalItems').textContent = '0';
+  return;
+ }
+ $('#clearAllBtn').style.display = 'inline-block';
+ 
+ // Only count non-visual items for totals display
+ const realItems = items.filter(it => !it.isVisualBlank);
+ $('#totalItems').textContent = String(realItems.length);
+ 
+ // Track serial number for regular items only
+ let serialNumber = 0;
+ 
+ tbody.innerHTML = items.map((it) => {
+  const isBlank = it.isVisualBlank;
+  const rowClass = isBlank ? 'visual-blank-row' : '';
+  
+  // Only increment serial for non-blank items
+  if (!isBlank) {
+   serialNumber++;
+  }
+  
+  const displayNumber = isBlank ? '' : serialNumber;
+  
+  return `<tr class="${rowClass}">
+   <td>${displayNumber}</td>
+   <td><input class="input" value="${it.Code}" onchange="updateLine('${it.id}', 'Code', this.value)"></td>
+   <td><input class="input" value="${it.Description}" onchange="updateLine('${it.id}', 'Description', this.value)"></td>
+   <td><input class="input" style="width:70px" value="${it.Quantity}" onchange="updateLine('${it.id}', 'Quantity', this.value)"></td>
+   <td><input class="input" style="width:60px" value="${it.Unit}" onchange="updateLine('${it.id}', 'Unit', this.value)"></td>
+   <td><input class="input" style="width:100px" value="${it.UnitPrice}" onchange="updateLine('${it.id}', 'UnitPrice', this.value)"></td>
+   <td><input class="input" style="width:70px" value="${it.Discount}" onchange="updateLine('${it.id}', 'Discount', this.value)"></td>
+   <td class="mono" style="text-align:right">${isBlank ? '' : parseNum(it.Amount).toFixed(2)}</td>
+   <td><button class="btn secondary" onclick="removeLine('${it.id}')">Del</button></td>
+  </tr>`;
+ }).join('');
+}
+
+// === CALCULATIONS - EXCLUDE VISUAL BLANKS ===
+function recalc() {
+ const realItems = App.currentQuote.items.filter(it => !it.isVisualBlank);
+ 
+ const subtotal = realItems.reduce((s, i) => s + parseNum(i.Amount), 0);
+ const discPct = parseNum($('#discountPercent').value);
+ const discAmt = subtotal * (discPct/100);
+ const afterDisc = Math.max(0, subtotal - discAmt);
+ const vat = afterDisc * (App.settings.vat/100);
+ const total = afterDisc + vat;
+ 
+ App.currentQuote.subtotal = subtotal;
+ App.currentQuote.discountPercent = discPct;
+ App.currentQuote.discountAmount = discAmt;
+ App.currentQuote.vatAmount = vat;
+ App.currentQuote.total = total;
+ 
+ const curr = App.settings.currency;
+ $('#subtotal').textContent = fmtMoney(subtotal, curr);
+ $('#discountBlock').style.display = discPct > 0 ? 'block' : 'none';
+ $('#discountAmt').textContent = fmtMoney(discAmt, curr);
+ $('#vatTotal').textContent = fmtMoney(vat, curr);
+ $('#grandTotal').textContent = fmtMoney(total, curr);
+ 
+ const t1 = parseNum($('#term1Pct').value);
+ const t2 = parseNum($('#term2Pct').value);
+ const l1 = $('#term1Label').value || 'Advance';
+ const l2 = $('#term2Label').value || 'Upon Delivery';
+ let html = '';
+ if (t1 > 0) html += `<div>${t1}% ${l1}: ${fmtMoney(total*t1/100, curr)}</div>`;
+ if (t2 > 0) html += `<div>${t2}% ${l2}: ${fmtMoney(total*t2/100, curr)}</div>`;
+ $('#paymentTermsSummary').innerHTML = html;
+ 
+ // Audio: Final calculation click
+ AudioSystem.debounce('finalCalc', () => {
+  AudioSystem.play('click');
+ }, 100);
+}
+
+$('#discountPercent').addEventListener('input', recalc);
+$('#term1Pct').addEventListener('input', recalc);
+$('#term2Pct').addEventListener('input', recalc);
+$('#term1Label').addEventListener('input', recalc);
+$('#term2Label').addEventListener('input', recalc);
+
+// === SAVE & PRINT ===
+function saveAndPrint() {
+ if (!$('#clientName').value.trim()) { alert('Client name required'); return; }
+ 
+ App.currentQuote.clientName = $('#clientName').value;
+ App.currentQuote.clientCompany = $('#clientCompany').value;
+ App.currentQuote.projectRef = $('#projectRef').value;
+ App.currentQuote.preparedBy = $('#preparedBy').value;
+ App.currentQuote.date = $('#quoteDate').value;
+ App.currentQuote.validUntil = $('#validUntil').value;
+ App.currentQuote.notes = $('#notes').value;
+ App.currentQuote.paymentTerms = [
+  {pct: parseNum($('#term1Pct').value), label: $('#term1Label').value || 'Advance'},
+  {pct: parseNum($('#term2Pct').value), label: $('#term2Label').value || 'Upon Delivery'}
+ ];
+ 
+ // Save history (without visual blanks for data integrity)
+ const cleanQuote = JSON.parse(JSON.stringify(App.currentQuote));
+ cleanQuote.items = cleanQuote.items.filter(it => !it.isVisualBlank);
+ cleanQuote.savedAt = new Date().toISOString();
+ 
+ const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+ history.push(cleanQuote);
+ localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+ 
+ App.quoteSerial++;
+ localStorage.setItem('qp_serial_v2', App.quoteSerial);
+ 
+ // Audio: PDF generation sequence
+ AudioSystem.play('rustle');
+ setTimeout(() => AudioSystem.play('pageFlip'), 300);
+ setTimeout(() => {
+  AudioSystem.play('successChime');
+  const printWin = window.open('', '_blank');
+  printWin.document.write(buildPrintHTML(App.currentQuote));
+  printWin.document.close();
+ }, 600);
+}
+
+function buildPrintHTML(q) {
+ const currency = App.settings.currency;
+ const logo = App.settings.logoDataUrl ? 
+  `<img src="${App.settings.logoDataUrl}" style="height:100px;width:auto;object-fit:contain;display:block;" class="print-header-logo">` : 
+  `<div style="font-size:42px;font-weight:800;color:#0b7285;letter-spacing:-1px;">${App.settings.companyName}</div>`;
+ 
+ const itemsPerPage = 20;
+ const totalPages = Math.ceil(q.items.length / itemsPerPage) || 1;
+ 
+ const pt1 = q.paymentTerms[0];
+ const pt2 = q.paymentTerms[1];
+ let paymentText = '';
+ if (pt1 && pt1.pct > 0) paymentText += `${pt1.pct}% ${pt1.label}`;
+ if (pt2 && pt2.pct > 0) {
+  if (paymentText) paymentText += ' and ';
+  paymentText += `${pt2.pct}% ${pt2.label}`;
+ }
+ 
+ let pagesHtml = '';
+ for (let pageNum = 0; pageNum < totalPages; pageNum++) {
+  const startIdx = pageNum * itemsPerPage;
+  const pageItems = q.items.slice(startIdx, startIdx + itemsPerPage);
+  const isLastPage = pageNum === totalPages - 1;
+  
+  // Track serial number for print as well
+  let printSerial = 0;
+  for (let i = 0; i < startIdx; i++) {
+   if (!q.items[i].isVisualBlank) printSerial++;
+  }
+  
+  const itemsHtml = pageItems.map((it) => {
+   const isBlank = it.isVisualBlank;
+   if (!isBlank) printSerial++;
+   const displayNum = isBlank ? '' : printSerial;
+   
+   return `<tr${isBlank ? ' style="background:#fffde7;"' : ''}>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6">${displayNum}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6">${it.Code || ''}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6">${it.Description || ''}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6;text-align:right">${it.Quantity || ''}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6">${it.Unit || ''}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6;text-align:right">${it.UnitPrice || ''}</td>
+    <td style="padding:8px;border-bottom:1px solid #e6eef6;text-align:right">${isBlank ? '' : parseNum(it.Amount).toFixed(2)}</td>
+   </tr>`;
+  }).join('');
+  
+  const discountRow = (isLastPage && q.discountPercent > 0) ? 
+   `<div style="display:flex;justify-content:space-between;padding:4px 0"><div>Discount (${q.discountPercent}%)</div><div>${fmtMoney(q.discountAmount, currency)}</div></div>` : '';
+  
+  const totalsHtml = isLastPage ? `
+   <div class="total-section" style="width:320px;margin-left:auto;margin-top:10px;border:1px solid #e6eef6;padding:12px;border-radius:8px">
+    <div style="display:flex;justify-content:space-between;padding:4px 0"><div>Subtotal</div><div>${fmtMoney(q.subtotal, currency)}</div></div>
+    ${discountRow}
+    <div style="display:flex;justify-content:space-between;padding:4px 0"><div>VAT ${App.settings.vat}%</div><div>${fmtMoney(q.vatAmount, currency)}</div></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0 0 0;margin-top:8px;border-top:2px solid #0b7285;font-weight:800;font-size:16px"><div>TOTAL</div><div>${fmtMoney(q.total, currency)}</div></div>
+   </div>
+   <div class="total-section" style="margin-top:10px;padding:12px;background:#f0f9ff;border-radius:8px">
+    <strong>Payment Terms:</strong>
+    <div>${paymentText}</div>
+   </div>
+   ${q.notes ? `<div style="margin-top:10px;padding:12px;color:#64748b;font-style:italic"><strong>Notes:</strong> ${q.notes}</div>` : ''}
+  ` : '';
+  
+  // Add spacer div to push content up and prevent footer overlap on last page
+  const spacerDiv = isLastPage ? '<div style="height:60px;"></div>' : '';
+  
+  pagesHtml += `
+   <div class="print-page">
+    <!-- Clean header with big logo, no background -->
+    <div style="margin-bottom:25px;">
+     ${logo}
+     ${!App.settings.logoDataUrl ? `<div style="height:4px;width:120px;background:linear-gradient(90deg,#0b7285,#065a6a);margin-top:12px;border-radius:2px;"></div>` : ''}
+    </div>
+    
+    <table style="width:100%;border-collapse:collapse;margin-bottom:20px;border-bottom:2px solid #0b7285">
+     <tr>
+      <td style="padding:0 0 15px 0;vertical-align:bottom">
+       <div style="font-weight:800;font-size:22px;color:#0b7285">QUOTATION</div>
+      </td>
+      <td style="padding:0 0 15px 0;text-align:right;vertical-align:bottom">
+       <div style="font-size:12px;color:#64748b"><strong>Quote #:</strong> ${q.number}</div>
+       <div style="font-size:12px;color:#64748b"><strong>Date:</strong> ${q.date}</div>
+       <div style="font-size:12px;color:#64748b"><strong>Valid Until:</strong> ${q.validUntil}</div>
+      </td>
+     </tr>
+    </table>
+    
+    ${pageNum === 0 ? `
+    <div style="margin:0 0 20px 0;padding:15px;background:#f8fafc;border-radius:8px;border-left:4px solid #0b7285">
+     <div style="display:flex;justify-content:space-between">
+      <div>
+       <div style="color:#0b7285;font-weight:700;font-size:16px">${q.clientName}</div>
+       <div style="color:#64748b;font-size:13px;margin-top:4px">${q.clientCompany || ''}</div>
+       <div style="color:#64748b;font-size:12px;margin-top:6px">Project: ${q.projectRef || 'N/A'}</div>
+      </div>
+      <div style="text-align:right;font-size:12px">
+       <div style="color:#64748b"><strong>Prepared By:</strong> ${q.preparedBy || 'N/A'}</div>
+      </div>
+     </div>
+    </div>
+    ` : ''}
+    
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+     <thead>
+      <tr style="background:#0b7285;color:#fff">
+       <th style="padding:10px;text-align:left;width:40px">#</th>
+       <th style="padding:10px;text-align:left">Code</th>
+       <th style="padding:10px;text-align:left">Description</th>
+       <th style="padding:10px;text-align:right;width:60px">Qty</th>
+       <th style="padding:10px;text-align:left;width:50px">Unit</th>
+       <th style="padding:10px;text-align:right;width:90px">Unit Price</th>
+       <th style="padding:10px;text-align:right;width:90px">Amount</th>
+      </tr>
+     </thead>
+     <tbody>${itemsHtml}</tbody>
+    </table>
+    
+    ${totalsHtml}
+    ${spacerDiv}
+    
+    <!-- Page footer with proper incrementing counter -->
+    <div class="page-footer">
+     <div style="font-size:10px;color:#94a3b8;">${App.settings.companyName} • ${q.number}</div>
+     <div style="font-size:11px;font-weight:600;color:#64748b">Page <span class="page-number"></span> of ${totalPages}</div>
+     <div style="font-size:10px;color:#94a3b8;">Generated by ${App.settings.companyName}</div>
+    </div>
+   </div>
+  `;
+ }
+ 
+ const css = `
+  @page { 
+   size: A4; 
+   margin: 15mm 15mm 20mm 15mm; 
+  }
+  * { box-sizing: border-box; }
+  body { 
+   font-family: Inter, Arial, Helvetica, sans-serif; 
+   color: #0b1724; 
+   margin: 0; 
+   padding: 0; 
+   -webkit-print-color-adjust: exact; 
+   print-color-adjust: exact; 
+  }
+  .print-page { 
+   position: relative; 
+   min-height: 267mm; 
+   page-break-after: always; 
+   page-break-inside: avoid; 
+   padding: 0; 
+   counter-increment: page;
+  }
+  .print-page:last-child { 
+   page-break-after: auto; 
+  }
+  .page-footer { 
+   position: absolute; 
+   bottom: 0; 
+   left: 0; 
+   right: 0; 
+   display: flex; 
+   justify-content: space-between; 
+   align-items: center; 
+   padding: 15px 0 0 0; 
+   border-top: 1px solid #e2e8f0; 
+   margin-top: 20px;
+  }
+  .page-number::after {
+   content: counter(page);
+  }
+  table {
+   width: 100%;
+   border-collapse: collapse;
+  }
+  thead {
+   display: table-header-group;
+  }
+  tr, td, th {
+   page-break-inside: avoid;
+  }
+  th, td {
+   word-break: break-word;
+   white-space: normal;
+  }
+  .total-section {
+   page-break-inside: avoid;
+  }
+ `;
+ 
+ return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>${q.number}</title>
+<style>${css}</style>
+</head>
+<body>
+${pagesHtml}
+<script>
+window.onload = function() {
+ setTimeout(function() {
+  window.print();
+  setTimeout(function() { window.close(); }, 100);
+ }, 200);
+};
+<\/script>
+</body>
+</html>`;
+}
+
+// === HISTORY ===
+function openHistory() {
+ $('#historyModal').classList.add('active');
+ const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+ const list = $('#historyList');
+ if (!history.length) {
+  list.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">No quotations saved yet</div>';
+  return;
+ }
+ list.innerHTML = history.slice().reverse().map((h, i) => `
+  <div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #f1f5f9;align-items:center">
+   <div>
+    <div style="font-weight:700">${h.number}</div>
+    <div class="small">${h.clientName} • ${new Date(h.savedAt).toLocaleDateString()}</div>
+   </div>
+   <div style="text-align:right">
+    <div style="font-weight:700;color:var(--primary)">${fmtMoney(h.total, h.currency || currency)}</div>
+    <button class="btn secondary" style="margin-top:4px" onclick="loadHistoryItem(${history.length-1-i})">Load</button>
+   </div>
+  </div>
+ `).join('');
+ 
+ AudioSystem.play('magneticSnap');
+}
+
+window.loadHistoryItem = function(index) {
+ const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+ const item = history[index];
+ if (item) {
+  App.currentQuote = item;
+  renderQuote();
+  closeHistory();
+  AudioSystem.play('click');
+ }
+};
+
+function closeHistory() {
+ $('#historyModal').classList.remove('active');
+ AudioSystem.play('elasticPop');
+}
+
+// === INIT ===
+document.addEventListener('DOMContentLoaded', () => {
+ // Initialize audio system
+ AudioSystem.init();
+ 
+ loadSettings();
+ const savedSerial = localStorage.getItem('qp_serial_v2');
+ if (!savedSerial) localStorage.setItem('qp_serial_v2', '1');
+ createQuote();
+ 
+ $('#settingsModal').addEventListener('click', (e) => { if (e.target === $('#settingsModal')) closeSettings(); });
+ $('#historyModal').addEventListener('click', (e) => { if (e.target === $('#historyModal')) closeHistory(); });
+ 
+ // Initialize audio on first user interaction
+ const initAudio = () => {
+  AudioSystem.ensureContext();
+  document.removeEventListener('click', initAudio);
+  document.removeEventListener('keydown', initAudio);
+ };
+ document.addEventListener('click', initAudio);
+ document.addEventListener('keydown', initAudio);
+ 
+ // Audio: Logo reveal sequence
+ setTimeout(() => {
+  AudioSystem.play('logoWhoosh');
+  setTimeout(() => AudioSystem.play('glassShimmer'), 1200);
+ }, 500);
+});
+</script>
+</body>
+</html>
